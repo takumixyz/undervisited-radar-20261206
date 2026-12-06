@@ -41,7 +41,7 @@ MAX_PICKS = 10
 # Tuned on the 12 public practice snapshots (dev: 13/13 pass, all three
 # no-breakout weeks empty). See README for the per-case scores.
 W_EARLY = 0.6          # weight of first-week log-slope in sustained growth
-SPIKE_K = 2.5          # late-spike discount strength
+SPIKE_K = 3.0          # late-spike discount strength
 SPIKE_W = 1.6          # max-day-share penalty strength
 SPIKE_FREE = 0.22      # max-day share below which there is no penalty
 THIN_MULT = 0.6        # slope discount when the first week has <3 nonzero days
@@ -62,7 +62,7 @@ G_LO = 0.03            # lowest growth floor
 G_HI = 0.10            # highest growth floor
 L_MIN = 150.0          # minimum last-3-day mean daily visits
 FAV_MIN = 0.02         # minimum favorites share
-RANK_CAP = 3.0         # ranking headroom is capped so absurd projections
+RANK_CAP = 2.0         # ranking headroom is capped so absurd projections
                        # cannot outrank solid growers
 
 
@@ -144,7 +144,7 @@ def project(game):
     if nonzero < 7:
         eff *= NEW_MID if nonzero >= 3 else NEW_LOW
     projected = 30.0 * last3 * math.exp(EFF_DAYS * eff)
-    return projected, growth, fav, last3
+    return projected, growth, fav, last3, eff
 
 
 def week_drift(games):
@@ -172,14 +172,16 @@ def rank_snapshot(snapshot):
         result = project(game)
         if result is None:
             continue
-        projected, growth, fav, last3 = result
+        projected, growth, fav, last3, eff = result
         headroom = projected / max(BREAKOUT_AT - visits, 1)
         if (growth >= growth_floor and last3 >= L_MIN
                 and headroom >= headroom_bar and fav >= FAV_MIN):
             score = math.log(min(max(headroom, 1e-9), RANK_CAP))
-            scored.append((-score, str(game.get("id")), game.get("id")))
+            # Games tied at the ranking cap are ordered by stronger
+            # effective growth, not by id order.
+            scored.append((-score, -eff, str(game.get("id")), game.get("id")))
     scored.sort()
-    return [gid for _, _, gid in scored[:MAX_PICKS]]
+    return [gid for _, _, _, gid in scored[:MAX_PICKS]]
 
 
 def main(argv):
