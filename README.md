@@ -38,6 +38,9 @@ both a high recent daily level and growth that lasts. The ranker:
   `30 * (last-3-day mean) * exp(14 * effective growth)` — growth is assumed
   to compound for about two weeks of effect, not thirty — and a game must
   clear the headroom `100,000 - visits` by a margin to be picked at all.
+- **Ranking order.** Picks are ordered by log headroom, capped at 2× so an
+  absurd projection cannot outrank a solid grower; games tied at the cap
+  are ordered by stronger effective growth, not by id.
 - **Week-aware bar.** The margin moves with the platform-wide drift of the
   snapshot (the median log-slope of the big, ineligible games): viral weeks
   drift up and the bar drops, quiet weeks drift down and it rises, and in a
@@ -52,13 +55,13 @@ except ex1 at 1.0) it passes all 13 — 100 of 100 dev points:
 
 | case | score | picks | | case | score | picks |
 |------|------:|------:|-|------|------:|------:|
-| ex1  | 1.00  | 1     | | p07  | 0.56  | 10    |
-| p01  | 0.61  | 1     | | p08  | 0.75  | 10    |
+| ex1  | 1.00  | 1     | | p07  | 0.64  | 10    |
+| p01  | 0.61  | 1     | | p08  | 0.78  | 10    |
 | p02  | 0.61  | 2     | | p09  | 0.73  | 10    |
 | p03  | 0.77  | 2     | | p10  | 1.00  | 0     |
 | p04  | 0.51  | 3     | | p11  | 1.00  | 0     |
 | p05  | 0.64  | 4     | | p12  | 1.00  | 0     |
-| p06  | 0.46  | 10    | |      |       |       |
+| p06  | 0.49  | 9     | |      |       |       |
 
 ## Known limits
 
